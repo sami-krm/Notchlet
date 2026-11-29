@@ -60,7 +60,7 @@ Ouvre l'app seulement si tu fais confiance à sa source : télécharge-la depuis
 - Une île noire posée sur l'encoche, ou une pilule simulée en haut de l'écran sur les Mac sans encoche.
 - **Survol** : après un délai réglable, l'île s'ouvre avec une animation « spring », avec un retour haptique sur les Mac équipés. Elle se referme quand la souris s'éloigne.
 - **Live activity** : quand Spotify ou Musique joue, l'île s'élargit et affiche la pochette à gauche et un égaliseur animé à droite. Cet égaliseur est une animation : il ne suit pas réellement le son.
-- **Île ouverte avec musique** : pochette, titre, artiste, barre de progression (clique ou fais-la glisser pour avancer ou reculer), temps restant, précédent / lecture-pause / suivant, un bouton au choix (aléatoire, répétition ou copie du lien) et un bouton de sortie audio qui affiche la ligne de volume.
+- **Île ouverte avec musique** : pochette, titre, artiste, barre de progression (clique ou fais-la glisser pour avancer ou reculer), temps restant, précédent / lecture-pause / suivant, un bouton au choix (aléatoire, répétition ou favoris ; les favoris ne marchent qu'avec Musique, Spotify ne le permettant pas) et un bouton de sortie audio qui affiche la ligne de volume.
 - **Île ouverte sans musique** : l'heure, la date et la batterie.
 - **Aperçu rapide** : l'île s'ouvre quelques secondes quand le morceau change.
 - **Styles de couleur** : pochette (fond flou), coloré (couleur de la pochette sur l'égaliseur et la progression), dégradé (fond coloré), monochrome (noir et blanc).

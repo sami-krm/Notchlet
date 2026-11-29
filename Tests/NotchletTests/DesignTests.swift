@@ -24,9 +24,10 @@ final class DesignTests: XCTestCase {
         XCTAssertNil(MediaManager.parsePlaybackModes("erreur"))
     }
 
-    func testBuildsShareableSpotifyLink() {
-        XCTAssertEqual(MediaManager.shareableSpotifyLink("spotify:track:abc"), "https://open.spotify.com/track/abc")
-        XCTAssertEqual(MediaManager.shareableSpotifyLink("https://exemple.com"), "https://exemple.com")
+    func testReadsMusicFavorite() {
+        XCTAssertEqual(MediaManager.parsePlaybackModes("false|off|true")?.favorite, true)
+        XCTAssertEqual(MediaManager.parsePlaybackModes("false|off|false")?.favorite, false)
+        XCTAssertEqual(MediaManager.parsePlaybackModes("true|false")?.favorite, false)
     }
 
     // MARK: - Île

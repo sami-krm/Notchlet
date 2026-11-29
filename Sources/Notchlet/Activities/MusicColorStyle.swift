@@ -23,7 +23,7 @@ enum MusicColorStyle: String, CaseIterable, Identifiable {
 
 /// Bouton placé à gauche des commandes de lecture.
 enum MusicSideButton: String, CaseIterable, Identifiable {
-    case shuffle, repeatTrack, copyLink
+    case shuffle, repeatTrack, favorite
 
     var id: String { rawValue }
 
@@ -31,7 +31,7 @@ enum MusicSideButton: String, CaseIterable, Identifiable {
         switch self {
         case .shuffle: return "Aléatoire"
         case .repeatTrack: return "Répétition"
-        case .copyLink: return "Copier le lien"
+        case .favorite: return "Favoris"
         }
     }
 
@@ -39,7 +39,7 @@ enum MusicSideButton: String, CaseIterable, Identifiable {
         switch self {
         case .shuffle: return "shuffle"
         case .repeatTrack: return "repeat"
-        case .copyLink: return "link"
+        case .favorite: return "heart"
         }
     }
 }

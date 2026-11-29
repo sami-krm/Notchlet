@@ -48,6 +48,7 @@ final class MediaManager: NSObject, ObservableObject {
     @Published private(set) var accentColor: NSColor?
     @Published private(set) var isShuffling = false
     @Published private(set) var isRepeating = false
+    @Published private(set) var isFavorite = false
 
     /// Appelé quand un nouveau morceau commence.
     var onTrackChanged: (@MainActor () -> Void)?
@@ -141,21 +142,23 @@ final class MediaManager: NSObject, ObservableObject {
         guard let appName = runningPlayerName else { return }
         let script = isSpotify
             ? "tell application \"\(appName)\" to return (shuffling as text) & \"|\" & (repeating as text)"
-            : "tell application \"\(appName)\" to return (shuffle enabled as text) & \"|\" & (song repeat as text)"
+            : "tell application \"\(appName)\" to return (shuffle enabled as text) & \"|\" & (song repeat as text) & \"|\" & (\(Self.favoriteProperty) of current track as text)"
         Task {
             guard let output = await Self.runAppleScript(script),
                   let modes = Self.parsePlaybackModes(output)
             else { return }
             isShuffling = modes.shuffling
             isRepeating = modes.repeating
+            isFavorite = modes.favorite
         }
     }
 
-    /// Lit "aléatoire|répétition". Musique écrit off, one ou all ; Spotify écrit true ou false.
-    nonisolated static func parsePlaybackModes(_ output: String) -> (shuffling: Bool, repeating: Bool)? {
+    /// Lit "aléatoire|répétition", suivi de "|favori" pour Musique.
+    /// Musique écrit off, one ou all pour la répétition ; Spotify écrit true ou false.
+    nonisolated static func parsePlaybackModes(_ output: String) -> (shuffling: Bool, repeating: Bool, favorite: Bool)? {
         let parts = output.split(separator: "|").map(String.init)
-        guard parts.count == 2 else { return nil }
-        return (parts[0] == "true", parts[1] != "false" && parts[1] != "off")
+        guard parts.count == 2 || parts.count == 3 else { return nil }
+        return (parts[0] == "true", parts[1] != "false" && parts[1] != "off", parts.count == 3 && parts[2] == "true")
     }
 
     func toggleShuffle() {
@@ -178,32 +181,18 @@ final class MediaManager: NSObject, ObservableObject {
         }
     }
 
-    /// Copie le lien du morceau pour Spotify. Musique n'expose pas de lien public :
-    /// on copie alors son titre et son artiste.
-    func copyTrackLink() {
-        guard let current = track else { return }
-        guard isSpotify, let appName = runningPlayerName else {
-            Self.copyToPasteboard("\(current.title) — \(current.artist)")
-            return
-        }
-        Task {
-            guard let uri = await Self.runAppleScript("tell application \"\(appName)\" to return spotify url of current track")
-            else { return }
-            Self.copyToPasteboard(Self.shareableSpotifyLink(uri))
-        }
+    /// Ajoute ou retire le morceau des favoris de Musique. Spotify ne le permet pas
+    /// depuis une autre app sans passer par son API en ligne et ton compte.
+    func toggleFavorite() {
+        guard canFavorite else { return }
+        isFavorite.toggle()
+        sendThenRefreshModes("set \(Self.favoriteProperty) of current track to \(isFavorite)")
     }
 
-    /// `spotify:track:abc` devient `https://open.spotify.com/track/abc`.
-    nonisolated static func shareableSpotifyLink(_ uri: String) -> String {
-        let parts = uri.split(separator: ":")
-        guard parts.count == 3, parts[0] == "spotify" else { return uri }
-        return "https://open.spotify.com/\(parts[1])/\(parts[2])"
-    }
+    var canFavorite: Bool { track != nil && !isSpotify }
 
-    private static func copyToPasteboard(_ text: String) {
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(text, forType: .string)
-    }
+    /// Code brut de la propriété : `loved` jusqu'à macOS 13, `favorited` ensuite, même code.
+    private static let favoriteProperty = "«class pLov»"
 
     private var isSpotify: Bool { track?.bundleID == "com.spotify.client" }
 

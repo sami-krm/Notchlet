@@ -472,6 +472,12 @@ private struct NowPlayingPage: View {
                 Image(systemName: option.symbol).font(.system(size: 16, weight: .semibold))
             }
         }
+        if sideButton == .favorite {
+            Text("Favoris marque le morceau en favori dans Musique. Avec Spotify, le bouton reste grisé : Spotify ne permet pas d'ajouter un titre aux Titres likés depuis une autre app.")
+                .font(.system(size: 12))
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
 
         SettingsSectionTitle(title: "Aperçu rapide")
         SettingsCard {
