@@ -46,8 +46,16 @@ Il faut macOS 13 ou plus récent. L'app a été testée sur macOS 15 avec un Mac
 
 1. Télécharge `Notchlet-x.y.z.zip` depuis la page [Releases](../../releases).
 2. Ouvre le zip et place `Notchlet.app` dans le dossier Applications.
-3. Ouvre l'app : macOS refuse d'abord, car elle n'est pas notarisée par Apple (cela demande un compte développeur payant).
-4. Va dans Réglages Système > Confidentialité et sécurité, descends jusqu'à la section Sécurité, puis clique sur **Ouvrir quand même** et confirme.
+3. Ouvre l'app. macOS affiche : « Apple n'a pas pu confirmer que « Notchlet » ne contenait pas de logiciel malveillant… ». C'est attendu : l'app n'est pas notarisée par Apple (cela demande un compte développeur payant), ce qui ne veut pas dire qu'un problème a été trouvé. Clique sur **Terminé**.
+4. Va dans Réglages Système > Confidentialité et sécurité, descends jusqu'à la section Sécurité, clique sur **Ouvrir quand même** à côté de la ligne sur Notchlet, confirme avec ton mot de passe ou Touch ID, puis clique encore sur **Ouvrir quand même**.
+
+À refaire une fois à chaque nouvelle version. Depuis macOS 15, le clic droit > Ouvrir ne suffit plus.
+
+Autre méthode, dans le Terminal : cette commande retire le marqueur « téléchargé d'Internet » de l'app, si elle est dans Applications.
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Notchlet.app
+```
 
 L'app a son icône dans le Dock (un clic ouvre les réglages) et une pilule dans la barre des menus.
 
