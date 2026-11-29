@@ -49,7 +49,7 @@ Il faut macOS 13 ou plus récent. L'app a été testée sur macOS 15 avec un Mac
 3. Ouvre l'app : macOS refuse d'abord, car elle n'est pas notarisée par Apple (cela demande un compte développeur payant).
 4. Va dans Réglages Système > Confidentialité et sécurité, descends jusqu'à la section Sécurité, puis clique sur **Ouvrir quand même** et confirme.
 
-L'app n'a pas d'icône dans le Dock : cherche son icône dans la barre des menus, en forme de pilule.
+L'app a son icône dans le Dock (un clic ouvre les réglages) et une pilule dans la barre des menus.
 
 Ouvre l'app seulement si tu fais confiance à sa source : télécharge-la depuis cette page, et lis le code si tu veux vérifier ce qu'elle fait.
 
@@ -59,7 +59,7 @@ Ouvre l'app seulement si tu fais confiance à sa source : télécharge-la depuis
 
 - Une île noire posée sur l'encoche, ou une pilule simulée en haut de l'écran sur les Mac sans encoche.
 - **Survol** : après un délai réglable, l'île s'ouvre avec une animation « spring », avec un retour haptique sur les Mac équipés. Elle se referme quand la souris s'éloigne.
-- **Live activity** : quand Spotify ou Musique joue, l'île s'élargit et affiche la pochette à gauche et un égaliseur animé à droite. Cet égaliseur est une animation : il ne suit pas réellement le son.
+- **Live activity** : quand Spotify ou Musique joue, l'île s'élargit et affiche la pochette à gauche (elle glisse dans le sens du saut quand le morceau change) et un égaliseur animé à droite. Cet égaliseur est une animation : il ne suit pas réellement le son.
 - **Île ouverte avec musique** : pochette, titre, artiste, barre de progression (clique ou fais-la glisser pour avancer ou reculer), temps restant, précédent / lecture-pause / suivant, un bouton au choix (aléatoire, répétition ou favoris ; avec Spotify, les favoris passent par son raccourci ⌥⇧B, qui demande l'Accessibilité et met Spotify au premier plan un instant) et un bouton de sortie audio qui affiche la ligne de volume.
 - **Île ouverte sans musique** : l'heure, la date et la batterie.
 - **Aperçu rapide** : l'île s'ouvre quelques secondes quand le morceau change.
@@ -76,7 +76,7 @@ Ouvre l'app seulement si tu fais confiance à sa source : télécharge-la depuis
 - **Appel en cours** (activé par défaut) : quand une app utilise le micro depuis quelques secondes, l'île affiche la durée et un bouton pour couper le micro. L'app ne sait pas s'il s'agit vraiment d'un appel : un mémo vocal ou la dictée l'allument aussi. Le son n'est jamais écouté.
 - **Appels entrants** (à activer dans la rubrique Appels, avec l'Accessibilité) : l'île s'ouvre sur le nom de l'appelant, avec les boutons Accepter et Refuser. Fonction fragile : elle lit les bannières de notification, dont le format n'est pas documenté. Rien n'est enregistré.
 - **Étagère de fichiers** : glisse un fichier vers l'encoche pour le déposer, double-clique pour l'ouvrir, ou fais-le glisser ailleurs. Elle garde de simples raccourcis jusqu'à la fermeture de l'app : les fichiers ne sont ni copiés, ni déplacés, ni supprimés.
-- Une icône dans la barre des menus donne accès aux réglages et permet de quitter l'app.
+- L'icône du Dock ouvre les réglages, et la pilule de la barre des menus donne accès aux réglages et permet de quitter l'app.
 
 ## Réglages
 

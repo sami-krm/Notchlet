@@ -133,8 +133,23 @@ final class MediaManager: NSObject, ObservableObject {
     // MARK: - Contrôles
 
     func playPause() { send("playpause") }
-    func next() { send("next track") }
-    func previous() { send("previous track") }
+    func next() {
+        lastSkip = (backward: false, at: Date())
+        send("next track")
+    }
+
+    func previous() {
+        lastSkip = (backward: true, at: Date())
+        send("previous track")
+    }
+
+    private var lastSkip: (backward: Bool, at: Date)?
+
+    /// Sens de l'animation de la pochette : vers l'arrière seulement juste après « précédent ».
+    var artworkSlidesBackward: Bool {
+        guard let lastSkip else { return false }
+        return lastSkip.backward && Date().timeIntervalSince(lastSkip.at) < 5
+    }
 
     /// Lit les modes de lecture. Les lecteurs ne signalent pas leur changement :
     /// on les relit à l'ouverture de l'île et après chaque commande.

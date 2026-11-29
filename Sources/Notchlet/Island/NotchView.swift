@@ -47,6 +47,7 @@ struct NotchView: View {
         .animation(spring, value: vm.geometry)
         .animation(spring, value: vm.showsVolumeControl)
         .animation(spring, value: vm.showsCalendarPage)
+        .animation(spring, value: vm.showsShelf)
     }
 
     // MARK: - Fermée : "live activity" de chaque côté de l'encoche

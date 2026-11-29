@@ -17,6 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                                                   focus: controller.focus)
 
         setupStatusItem()
+        setupMainMenu()
 
         // Écran branché/débranché, changement de résolution… → on repositionne l'île.
         NotificationCenter.default.addObserver(
@@ -33,6 +34,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func openSettings() {
         settingsWindow?.show()
+    }
+
+    /// Clic sur l'icône du Dock : on ouvre les réglages, l'île n'ayant pas de fenêtre à montrer.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        openSettings()
+        return false
+    }
+
+    /// Menus affichés quand Notchlet est au premier plan. Sans eux, ⌘Q ou ⌘W ne feraient rien.
+    private func setupMainMenu() {
+        let appMenu = NSMenu()
+        let settingsItem = NSMenuItem(title: "Réglages…", action: #selector(openSettings), keyEquivalent: ",")
+        settingsItem.target = self
+        appMenu.addItem(settingsItem)
+        appMenu.addItem(.separator())
+        appMenu.addItem(NSMenuItem(title: "Masquer Notchlet", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h"))
+        appMenu.addItem(NSMenuItem(title: "Quitter Notchlet", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+
+        let windowMenu = NSMenu(title: "Fenêtre")
+        windowMenu.addItem(NSMenuItem(title: "Réduire", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m"))
+        windowMenu.addItem(NSMenuItem(title: "Fermer", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w"))
+
+        let mainMenu = NSMenu()
+        for menu in [appMenu, windowMenu] {
+            let item = NSMenuItem()
+            item.submenu = menu
+            mainMenu.addItem(item)
+        }
+        NSApp.mainMenu = mainMenu
+        NSApp.windowsMenu = windowMenu
     }
 
     /// Petite icône dans la barre des menus : réglages et sortie de l'app.

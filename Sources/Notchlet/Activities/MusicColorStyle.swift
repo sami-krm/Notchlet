@@ -50,21 +50,42 @@ struct ArtworkImage: View {
     let size: CGFloat
     let cornerRadius: CGFloat
     @AppStorage(SettingsKey.musicColorStyle) private var style = MusicColorStyle.artwork
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        Group {
-            if let artwork = media.artwork {
-                Image(nsImage: artwork)
-                    .resizable()
-                    .grayscale(style == .monochrome ? 1 : 0)
-                    .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
-            } else if let id = media.track?.bundleID, let icon = media.icon(for: id) {
-                Image(nsImage: icon).resizable()
-            } else {
-                Image(systemName: "music.note")
-            }
+        // Chaque nouvelle pochette est une nouvelle vue : SwiftUI anime l'ancienne qui part
+        // et la nouvelle qui arrive.
+        ZStack {
+            content
+                .id(media.artwork.map(ObjectIdentifier.init))
+                .transition(transition)
         }
         .frame(width: size, height: size)
+        .clipped()
+        .animation(.spring(response: 0.45, dampingFraction: 0.82), value: media.artwork.map(ObjectIdentifier.init))
+    }
+
+    @ViewBuilder private var content: some View {
+        if let artwork = media.artwork {
+            Image(nsImage: artwork)
+                .resizable()
+                .grayscale(style == .monochrome ? 1 : 0)
+                .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
+        } else if let id = media.track?.bundleID, let icon = media.icon(for: id) {
+            Image(nsImage: icon).resizable()
+        } else {
+            Image(systemName: "music.note")
+        }
+    }
+
+    /// Glisse dans le sens du saut, ou un simple fondu si « Réduire les animations » est activé.
+    private var transition: AnyTransition {
+        guard !reduceMotion else { return .opacity }
+        let backward = media.artworkSlidesBackward
+        return .asymmetric(
+            insertion: .move(edge: backward ? .leading : .trailing).combined(with: .opacity),
+            removal: .move(edge: backward ? .trailing : .leading).combined(with: .opacity)
+        )
     }
 }
 
