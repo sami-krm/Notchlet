@@ -181,20 +181,59 @@ final class MediaManager: NSObject, ObservableObject {
         }
     }
 
-    /// Ajoute ou retire le morceau des favoris de Musique. Spotify ne le permet pas
-    /// depuis une autre app sans passer par son API en ligne et ton compte.
+    /// Ajoute ou retire le morceau des favoris : directement dans Musique, par le raccourci
+    /// clavier de Spotify sinon.
     func toggleFavorite() {
-        guard canFavorite else { return }
+        guard track != nil else { return }
+        if isSpotify {
+            likeInSpotify()
+            return
+        }
         isFavorite.toggle()
         sendThenRefreshModes("set \(Self.favoriteProperty) of current track to \(isFavorite)")
     }
 
-    var canFavorite: Bool { track != nil && !isSpotify }
+    /// FRAGILE : Spotify n'expose pas le like en AppleScript. On le met au premier plan, on simule
+    /// son raccourci ⌥⇧B (ajouter aux Titres likés, ou retirer s'il y est déjà), puis on rend la
+    /// main. Simuler une frappe et lire ses fenêtres demandent la permission Accessibilité.
+    private func likeInSpotify() {
+        let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue(): true] as CFDictionary
+        guard AXIsProcessTrustedWithOptions(options),
+              let spotify = NSRunningApplication.runningApplications(withBundleIdentifier: "com.spotify.client").first
+        else { return }
+        let windows = SpotifyWindows(pid: spotify.processIdentifier)
+        let wasActive = spotify.isActive
+        let wasMinimized = windows.allMinimized
+        Task {
+            // Spotify ne fait pas toujours réapparaître sa fenêtre réduite : on la sort du Dock nous-mêmes.
+            if wasMinimized { windows.restoreFirstWindow() }
+            // `reopen` agit comme un clic sur l'icône du Dock : il rouvre une fenêtre fermée.
+            if !wasActive { _ = await Self.runAppleScript("tell application \"Spotify\"\nreopen\nactivate\nend tell") }
+            // Sans fenêtre de Spotify active, la frappe serait perdue, ou tapée dans l'app de l'utilisateur.
+            for _ in 0..<20 where !(spotify.isActive && windows.hasFocusedWindow) {
+                try? await Task.sleep(nanoseconds: 100_000_000)
+            }
+            guard spotify.isActive, windows.hasFocusedWindow else { return }
+            Self.pressSpotifyLikeShortcut()
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            if wasMinimized { windows.minimizeFocusedWindow() }
+            if !wasActive { spotify.hide() }
+        }
+    }
+
+    private static func pressSpotifyLikeShortcut() {
+        let keyB: CGKeyCode = 11  // touche B, à la même place en AZERTY et en QWERTY
+        for isDown in [true, false] {
+            let event = CGEvent(keyboardEventSource: nil, virtualKey: keyB, keyDown: isDown)
+            event?.flags = [.maskAlternate, .maskShift]
+            event?.post(tap: .cghidEventTap)
+        }
+    }
 
     /// Code brut de la propriété : `loved` jusqu'à macOS 13, `favorited` ensuite, même code.
     private static let favoriteProperty = "«class pLov»"
 
-    private var isSpotify: Bool { track?.bundleID == "com.spotify.client" }
+    var isSpotify: Bool { track?.bundleID == "com.spotify.client" }
 
     private func send(_ command: String) {
         guard let appName = runningPlayerName else { return }
@@ -376,5 +415,55 @@ final class MediaManager: NSObject, ObservableObject {
         let icon = NSWorkspace.shared.icon(forFile: url.path)
         iconCache[bundleID] = icon
         return icon
+    }
+}
+
+/// Fenêtres de Spotify, lues par l'API d'accessibilité (permission Accessibilité).
+@MainActor
+private struct SpotifyWindows {
+    let app: AXUIElement
+
+    init(pid: pid_t) { app = AXUIElementCreateApplication(pid) }
+
+    /// Vrai si toutes les fenêtres sont réduites dans le Dock (et qu'il y en a au moins une).
+    var allMinimized: Bool {
+        let windows = elements(app, kAXWindowsAttribute)
+        return !windows.isEmpty && windows.allSatisfy { bool($0, kAXMinimizedAttribute) }
+    }
+
+    var hasFocusedWindow: Bool {
+        guard let window = focusedWindow else { return false }
+        return !bool(window, kAXMinimizedAttribute)
+    }
+
+    func restoreFirstWindow() {
+        guard let window = elements(app, kAXWindowsAttribute).first else { return }
+        AXUIElementSetAttributeValue(window, kAXMinimizedAttribute as CFString, kCFBooleanFalse)
+        AXUIElementPerformAction(window, kAXRaiseAction as CFString)
+    }
+
+    func minimizeFocusedWindow() {
+        guard let window = focusedWindow else { return }
+        AXUIElementSetAttributeValue(window, kAXMinimizedAttribute as CFString, kCFBooleanTrue)
+    }
+
+    private var focusedWindow: AXUIElement? {
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(app, kAXFocusedWindowAttribute as CFString, &value) == .success,
+              let value, CFGetTypeID(value) == AXUIElementGetTypeID()
+        else { return nil }
+        return (value as! AXUIElement)
+    }
+
+    private func elements(_ element: AXUIElement, _ attribute: String) -> [AXUIElement] {
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, attribute as CFString, &value) == .success else { return [] }
+        return value as? [AXUIElement] ?? []
+    }
+
+    private func bool(_ element: AXUIElement, _ attribute: String) -> Bool {
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, attribute as CFString, &value) == .success else { return false }
+        return (value as? Bool) ?? false
     }
 }

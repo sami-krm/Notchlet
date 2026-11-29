@@ -60,7 +60,7 @@ Ouvre l'app seulement si tu fais confiance à sa source : télécharge-la depuis
 - Une île noire posée sur l'encoche, ou une pilule simulée en haut de l'écran sur les Mac sans encoche.
 - **Survol** : après un délai réglable, l'île s'ouvre avec une animation « spring », avec un retour haptique sur les Mac équipés. Elle se referme quand la souris s'éloigne.
 - **Live activity** : quand Spotify ou Musique joue, l'île s'élargit et affiche la pochette à gauche et un égaliseur animé à droite. Cet égaliseur est une animation : il ne suit pas réellement le son.
-- **Île ouverte avec musique** : pochette, titre, artiste, barre de progression (clique ou fais-la glisser pour avancer ou reculer), temps restant, précédent / lecture-pause / suivant, un bouton au choix (aléatoire, répétition ou favoris ; les favoris ne marchent qu'avec Musique, Spotify ne le permettant pas) et un bouton de sortie audio qui affiche la ligne de volume.
+- **Île ouverte avec musique** : pochette, titre, artiste, barre de progression (clique ou fais-la glisser pour avancer ou reculer), temps restant, précédent / lecture-pause / suivant, un bouton au choix (aléatoire, répétition ou favoris ; avec Spotify, les favoris passent par son raccourci ⌥⇧B, qui demande l'Accessibilité et met Spotify au premier plan un instant) et un bouton de sortie audio qui affiche la ligne de volume.
 - **Île ouverte sans musique** : l'heure, la date et la batterie.
 - **Aperçu rapide** : l'île s'ouvre quelques secondes quand le morceau change.
 - **Styles de couleur** : pochette (fond flou), coloré (couleur de la pochette sur l'égaliseur et la progression), dégradé (fond coloré), monochrome (noir et blanc).
@@ -96,7 +96,7 @@ Ouvre-les depuis l'icône de la barre des menus, avec **Réglages…**.
 | Permission | Pourquoi | Où la gérer |
 |---|---|---|
 | Automatisation | Lire la pochette et la position, et contrôler Spotify ou Musique | Réglages Système > Confidentialité et sécurité > Automatisation |
-| Accessibilité | Intercepter les touches de volume et de luminosité pour le HUD, lire les bannières d'appel entrant | Réglages Système > Confidentialité et sécurité > Accessibilité |
+| Accessibilité | Intercepter les touches de volume et de luminosité pour le HUD, lire les bannières d'appel entrant, liker un titre dans Spotify | Réglages Système > Confidentialité et sécurité > Accessibilité |
 | Bluetooth | Détecter la connexion des appareils | Réglages Système > Confidentialité et sécurité > Bluetooth |
 | Calendriers | Lire les prochains événements (aucune modification, rien n'est enregistré ni envoyé) | Réglages Système > Confidentialité et sécurité > Calendriers |
 | Localisation | Connaître la météo locale | Réglages Système > Confidentialité et sécurité > Service de localisation |
@@ -105,7 +105,7 @@ Ouvre-les depuis l'icône de la barre des menus, avec **Réglages…**.
 
 L'Automatisation est demandée dès le premier morceau détecté. Sans elle, l'île affiche l'icône de l'app au lieu de la pochette, sans barre de progression, et les boutons restent sans effet.
 
-L'Accessibilité n'est demandée que lorsque tu actives un HUD ou les appels entrants, le Bluetooth lorsque tu actives la rubrique Appareils, et les Calendriers lorsque tu actives leur rubrique. « Rejoindre » n'ouvre que des liens HTTPS vers les quatre services cités. La Localisation et la capture audio ne sont demandées que lorsque tu actives la météo ou l'onde sonore.
+L'Accessibilité n'est demandée que lorsque tu actives un HUD ou les appels entrants, ou au premier like dans Spotify, le Bluetooth lorsque tu actives la rubrique Appareils, et les Calendriers lorsque tu actives leur rubrique. « Rejoindre » n'ouvre que des liens HTTPS vers les quatre services cités. La Localisation et la capture audio ne sont demandées que lorsque tu actives la météo ou l'onde sonore.
 
 **Service tiers :** une fois la météo activée, ta position, arrondie à environ 1 km, est envoyée à [Open-Meteo](https://open-meteo.com) toutes les 30 minutes et à chaque réveil du Mac. La batterie des appareils vient de l'outil système `system_profiler`, sans API privée, mais son format n'est pas documenté. Les gestes et les alertes de batterie ne demandent aucune permission.
 

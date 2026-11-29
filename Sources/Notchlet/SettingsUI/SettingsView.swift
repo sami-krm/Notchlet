@@ -473,7 +473,7 @@ private struct NowPlayingPage: View {
             }
         }
         if sideButton == .favorite {
-            Text("Favoris marque le morceau en favori dans Musique. Avec Spotify, le bouton reste grisé : Spotify ne permet pas d'ajouter un titre aux Titres likés depuis une autre app.")
+            Text("Favoris marque le morceau en favori dans Musique. Avec Spotify, Notchlet passe Spotify au premier plan un instant et simule son raccourci ⌥⇧B, qui ajoute le titre aux Titres likés, ou l'en retire s'il y est déjà. Cela demande la permission Accessibilité, et peut cesser de marcher si Spotify change ce raccourci.")
                 .font(.system(size: 12))
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)

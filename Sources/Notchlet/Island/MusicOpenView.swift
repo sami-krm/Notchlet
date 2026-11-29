@@ -63,6 +63,8 @@ struct MusicOpenView: View {
 private struct MusicSideControl: View {
     @ObservedObject var media: MediaManager
     @AppStorage(SettingsKey.musicSideButton) private var button = MusicSideButton.shuffle
+    /// Spotify ne dit pas si le morceau est liké : on confirme seulement l'envoi du raccourci.
+    @State private var didSendLike = false
 
     var body: some View {
         switch button {
@@ -71,12 +73,16 @@ private struct MusicSideControl: View {
         case .repeatTrack:
             ControlButton(symbol: button.symbol, size: 15, isActive: media.isRepeating) { media.toggleRepeat() }
         case .favorite:
-            ControlButton(symbol: media.isFavorite ? "heart.fill" : "heart", size: 15, isActive: media.isFavorite) {
+            ControlButton(symbol: didSendLike ? "checkmark" : (media.isFavorite ? "heart.fill" : "heart"),
+                          size: 15, isActive: media.isFavorite) {
                 media.toggleFavorite()
+                guard media.isSpotify else { return }
+                didSendLike = true
+                Task {
+                    try? await Task.sleep(nanoseconds: 1_500_000_000)
+                    didSendLike = false
+                }
             }
-            .disabled(!media.canFavorite)
-            .opacity(media.canFavorite ? 1 : 0.35)
-            .help(media.canFavorite ? "Favoris" : "Spotify ne permet pas d'ajouter un favori depuis Notchlet")
         }
     }
 }
