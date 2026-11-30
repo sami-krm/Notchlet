@@ -97,7 +97,7 @@ Ouvre-les depuis l'icône de la barre des menus, avec **Réglages…**.
 - **Lecture en cours** : style de couleur, bouton à gauche des commandes, aperçu rapide et sa durée.
 - **Calendrier** : affichage des événements, rappel avec son délai de 1 à 30 minutes (10 par défaut), sa durée et son son, carillon horaire, choix des calendriers.
 - **Concentration**, **Appels**, **Météo** et **Étagère** : activation de chaque fonction.
-- **À propos** : version et liens vers le projet.
+- **À propos** : version, liens vers le projet et vers le site de l'auteur (skrim.dev).
 
 ## Permissions
 

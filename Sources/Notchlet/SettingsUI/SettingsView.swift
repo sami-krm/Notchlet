@@ -693,6 +693,7 @@ private struct ShelfPage: View {
 
 private struct AboutPage: View {
     private static let repository = "https://github.com/sami-krm/Notchlet"
+    private static let website = "https://skrim.dev"
 
     private var version: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
@@ -703,7 +704,7 @@ private struct AboutPage: View {
             HStack {
                 Text("Version")
                 Spacer()
-                Text(version)
+                Text("v" + version)
                     .font(.system(size: 12, weight: .medium, design: .monospaced))
                     .foregroundStyle(.secondary)
             }
@@ -715,6 +716,8 @@ private struct AboutPage: View {
             AboutLink(title: "Signaler un problème ou proposer une idée", address: Self.repository + "/issues")
             SettingsDivider()
             AboutLink(title: "Lire le code source", address: Self.repository)
+            SettingsDivider()
+            AboutLink(title: "Site de l'auteur · skrim.dev", address: Self.website)
         }
     }
 }
