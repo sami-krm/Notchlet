@@ -311,10 +311,11 @@ private struct DevicesPage: View {
 
     var body: some View {
         SettingsCard {
-            SettingsToggleRow(title: "Signaler la connexion des appareils", isOn: $isEnabled)
-                .onChange(of: isEnabled) { enabled in
-                    if enabled && bluetooth.authorization == .notDetermined { bluetooth.requestPermission() }
-                }
+            SettingsToggleRow(title: "Signaler la connexion des appareils", isOn: .requiringAccess(
+                $isEnabled, granted: bluetooth.authorization == .allowedAlways
+            ) {
+                if bluetooth.authorization == .notDetermined { bluetooth.requestPermission() }
+            })
             if isEnabled && (bluetooth.authorization == .denied || bluetooth.authorization == .restricted) {
                 SettingsDivider()
                 PermissionRow(
@@ -381,10 +382,8 @@ private struct BrightnessPage: View {
 
     var body: some View {
         SettingsCard {
-            SettingsToggleRow(title: "Remplacer le HUD de luminosité", isOn: $isEnabled)
-                .onChange(of: isEnabled) { enabled in
-                    if enabled && !hud.isTrusted { hud.requestPermission() }
-                }
+            SettingsToggleRow(title: "Remplacer le HUD de luminosité",
+                              isOn: .requiringAccess($isEnabled, granted: hud.isTrusted, request: hud.requestPermission))
             if isEnabled && !hud.isTrusted {
                 SettingsDivider()
                 PermissionRow(
@@ -415,10 +414,8 @@ private struct VolumePage: View {
 
     var body: some View {
         SettingsCard {
-            SettingsToggleRow(title: "Remplacer le HUD de volume", isOn: $isEnabled)
-                .onChange(of: isEnabled) { enabled in
-                    if enabled && !hud.isTrusted { hud.requestPermission() }
-                }
+            SettingsToggleRow(title: "Remplacer le HUD de volume",
+                              isOn: .requiringAccess($isEnabled, granted: hud.isTrusted, request: hud.requestPermission))
             if isEnabled && !hud.isTrusted {
                 SettingsDivider()
                 PermissionRow(
@@ -510,10 +507,9 @@ private struct CalendarPage: View {
 
     var body: some View {
         SettingsCard {
-            SettingsToggleRow(title: "Afficher les événements dans l'île", isOn: $isEnabled)
-                .onChange(of: isEnabled) { enabled in
-                    if enabled && !calendar.isAuthorized { calendar.requestAccess() }
-                }
+            SettingsToggleRow(title: "Afficher les événements dans l'île",
+                              isOn: .requiringAccess($isEnabled, granted: calendar.isAuthorized,
+                                                     request: calendar.requestAccess))
             if isEnabled && calendar.isDenied {
                 SettingsDivider()
                 PermissionRow(
@@ -572,7 +568,9 @@ private struct WeatherPage: View {
 
     var body: some View {
         SettingsCard {
-            SettingsToggleRow(title: "Afficher la météo dans l'île", isOn: $isEnabled)
+            // Activer la météo lance la demande de localisation (voir WeatherManager).
+            SettingsToggleRow(title: "Afficher la météo dans l'île",
+                              isOn: .requiringAccess($isEnabled, granted: weather.isAuthorized))
             if isEnabled && weather.isDenied {
                 SettingsDivider()
                 PermissionRow(
@@ -622,10 +620,8 @@ private struct CallsPage: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
         SettingsCard {
-            SettingsToggleRow(title: "Afficher les appels entrants", isOn: $incoming)
-                .onChange(of: incoming) { enabled in
-                    if enabled && !hud.isTrusted { hud.requestPermission() }
-                }
+            SettingsToggleRow(title: "Afficher les appels entrants",
+                              isOn: .requiringAccess($incoming, granted: hud.isTrusted, request: hud.requestPermission))
             if incoming && !hud.isTrusted {
                 SettingsDivider()
                 PermissionRow(
@@ -649,7 +645,9 @@ private struct FocusPage: View {
 
     var body: some View {
         SettingsCard {
-            SettingsToggleRow(title: "Signaler les modes de concentration", isOn: $isEnabled)
+            // L'Accès complet au disque ne se vérifie qu'en lisant : on se fie au dernier échec de lecture.
+            SettingsToggleRow(title: "Signaler les modes de concentration",
+                              isOn: .requiringAccess($isEnabled, granted: !focus.isDenied))
             if isEnabled && focus.isDenied {
                 SettingsDivider()
                 PermissionRow(

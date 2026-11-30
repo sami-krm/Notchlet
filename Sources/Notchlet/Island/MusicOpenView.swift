@@ -13,7 +13,12 @@ struct MusicOpenView: View {
             // La pochette occupe le coin à côté de l'encoche ; le texte s'aligne en bas pour
             // commencer sous l'encoche.
             HStack(alignment: .bottom, spacing: 12) {
-                ArtworkImage(media: media, size: 56, cornerRadius: 11)
+                Button { media.openPlayer() } label: {
+                    ArtworkImage(media: media, size: 56, cornerRadius: 11)
+                }
+                .buttonStyle(.plain)
+                .help(media.isSpotify ? "Ouvrir Spotify" : "Ouvrir Musique")
+                .accessibilityLabel(media.isSpotify ? "Ouvrir Spotify" : "Ouvrir Musique")
                 VStack(alignment: .leading, spacing: 2) {
                     Text(media.track?.title ?? "")
                         .font(.system(size: 14, weight: .semibold))

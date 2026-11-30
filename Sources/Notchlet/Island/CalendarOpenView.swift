@@ -6,24 +6,34 @@ struct CalendarOpenView: View {
     let horizontalPadding: CGFloat
     let topPadding: CGFloat
     let onJoin: (CalendarEvent) -> Void
+    let onOpen: () -> Void
 
     var body: some View {
         VStack(spacing: 6) {
             ForEach(events.prefix(3)) { event in
                 HStack(spacing: 9) {
-                    Capsule()
-                        .fill(Color(cgColor: event.color))
-                        .frame(width: 4, height: 28)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(event.title)
-                            .font(.system(size: 13, weight: .semibold))
-                            .lineLimit(1)
-                        Text(Self.timeLabel(for: event, now: Date()))
-                            .font(.system(size: 11))
-                            .foregroundStyle(.white.opacity(0.6))
-                            .lineLimit(1)
+                    // Toute la ligne ouvre Calendrier, sauf le bouton « Rejoindre », qui garde son rôle.
+                    Button(action: onOpen) {
+                        HStack(spacing: 9) {
+                            Capsule()
+                                .fill(Color(cgColor: event.color))
+                                .frame(width: 4, height: 28)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(event.title)
+                                    .font(.system(size: 13, weight: .semibold))
+                                    .lineLimit(1)
+                                Text(Self.timeLabel(for: event, now: Date()))
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(.white.opacity(0.6))
+                                    .lineLimit(1)
+                            }
+                            Spacer(minLength: 4)
+                        }
+                        .contentShape(Rectangle())
                     }
-                    Spacer(minLength: 4)
+                    .buttonStyle(.plain)
+                    .help("Ouvrir Calendrier")
+                    .accessibilityLabel("\(event.title), ouvrir Calendrier")
                     if event.joinLink != nil {
                         Button("Rejoindre") { onJoin(event) }
                             .buttonStyle(.plain)

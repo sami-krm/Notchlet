@@ -112,6 +112,12 @@ final class CalendarManager: NSObject, ObservableObject {
         NSWorkspace.shared.open(url)
     }
 
+    /// Ouvre l'app Calendrier de macOS.
+    func openCalendarApp() {
+        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.iCal") else { return }
+        NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
+    }
+
     func join(_ event: CalendarEvent) {
         // Revérifié ici : c'est le dernier point avant d'ouvrir une adresse venue d'une invitation.
         guard let link = event.joinLink, MeetingLink.isMeeting(link) else { return }

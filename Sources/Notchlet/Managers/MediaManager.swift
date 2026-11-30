@@ -250,6 +250,13 @@ final class MediaManager: NSObject, ObservableObject {
 
     var isSpotify: Bool { track?.bundleID == "com.spotify.client" }
 
+    /// Ouvre le lecteur du morceau en cours (Spotify ou Musique), comme un clic dans le Dock.
+    func openPlayer() {
+        guard let id = track?.bundleID,
+              let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) else { return }
+        NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
+    }
+
     private func send(_ command: String) {
         guard let appName = runningPlayerName else { return }
         Task { _ = await Self.runAppleScript("tell application \"\(appName)\" to \(command)") }

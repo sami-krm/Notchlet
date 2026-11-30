@@ -70,6 +70,7 @@ enum WeatherAPI {
 final class WeatherManager: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published private(set) var report: WeatherReport?
     @Published private(set) var isDenied = false
+    @Published private(set) var isAuthorized = false
     @Published private(set) var errorMessage: String?
 
     private let locationManager = CLLocationManager()
@@ -80,6 +81,7 @@ final class WeatherManager: NSObject, ObservableObject, CLLocationManagerDelegat
         locationManager.delegate = self
         // Une précision grossière suffit, et ménage la batterie.
         locationManager.desiredAccuracy = kCLLocationAccuracyKilometer
+        readAuthorization()
         NotificationCenter.default.addObserver(
             self, selector: #selector(applySettings), name: UserDefaults.didChangeNotification, object: nil
         )
@@ -87,6 +89,12 @@ final class WeatherManager: NSObject, ObservableObject, CLLocationManagerDelegat
             self, selector: #selector(update), name: NSWorkspace.didWakeNotification, object: nil
         )
         applySettings()
+    }
+
+    /// Ouvre l'app Météo de macOS.
+    func openWeatherApp() {
+        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.weather") else { return }
+        NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
     }
 
     func openPermissionSettings() {
@@ -113,16 +121,25 @@ final class WeatherManager: NSObject, ObservableObject, CLLocationManagerDelegat
     }
 
     @objc private func update() {
+        readAuthorization()
         guard isRunning else { return }
         switch locationManager.authorizationStatus {
         case .notDetermined:
             locationManager.requestWhenInUseAuthorization()
         case .denied, .restricted:
-            isDenied = true
+            break
         default:
-            isDenied = false
             locationManager.requestLocation()
         }
+    }
+
+    /// État de l'autorisation de localisation, lu même quand la météo est désactivée, pour les réglages.
+    private func readAuthorization() {
+        let status = locationManager.authorizationStatus
+        let authorized = status == .authorizedAlways
+        if authorized != isAuthorized { isAuthorized = authorized }
+        let denied = status == .denied || status == .restricted
+        if denied != isDenied { isDenied = denied }
     }
 
     // CoreLocation appelle ces méthodes sur le thread qui a créé le gestionnaire, ici le principal.

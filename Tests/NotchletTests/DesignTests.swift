@@ -73,4 +73,25 @@ final class DesignTests: XCTestCase {
             XCTAssertNotNil(NSImage(systemSymbolName: symbol, accessibilityDescription: nil), symbol)
         }
     }
+
+    // MARK: - Autorisations
+
+    func testAccessToggleShowsOnOnlyWhenGranted() {
+        var enabled = true
+        var requests = 0
+        let stored = Binding(get: { enabled }, set: { enabled = $0 })
+
+        // Choix gardé d'une ancienne installation, sans accès : l'interrupteur paraît désactivé.
+        let denied = Binding.requiringAccess(stored, granted: false) { requests += 1 }
+        XCTAssertFalse(denied.wrappedValue)
+        denied.wrappedValue = true
+        XCTAssertEqual(requests, 1)
+        XCTAssertTrue(enabled)
+
+        let granted = Binding.requiringAccess(stored, granted: true) { requests += 1 }
+        XCTAssertTrue(granted.wrappedValue)
+        granted.wrappedValue = false
+        XCTAssertFalse(enabled)
+        XCTAssertEqual(requests, 1)
+    }
 }

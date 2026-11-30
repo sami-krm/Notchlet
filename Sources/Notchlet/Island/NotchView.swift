@@ -88,7 +88,8 @@ struct NotchView: View {
                     events: calendar.events,
                     horizontalPadding: 18 + vm.openTopRadius,
                     topPadding: vm.geometry.notchSize.height + 4,
-                    onJoin: { calendar.join($0) }
+                    onJoin: { calendar.join($0) },
+                    onOpen: { calendar.openCalendarApp() }
                 )
             } else if media.track == nil {
                 idleOpenContent
@@ -99,7 +100,7 @@ struct NotchView: View {
         // Le calendrier et l'étagère prennent toute la place : la météo passe à gauche de l'encoche.
         .overlay(alignment: .topLeading) {
             if let report = weather.report, vm.showsShelf || vm.showsCalendarPage {
-                WeatherBadge(report: report)
+                weatherButton(report)
                     .frame(height: vm.geometry.notchSize.height)
                     .padding(.leading, vm.openTopRadius + 14)
             }
@@ -153,6 +154,15 @@ struct NotchView: View {
         .accessibilityLabel(label)
     }
 
+    /// Le badge météo ouvre l'app Météo.
+    private func weatherButton(_ report: WeatherReport) -> some View {
+        Button { weather.openWeatherApp() } label: {
+            WeatherBadge(report: report).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("Ouvrir Météo")
+    }
+
     /// Sans musique : l'heure, la date, la batterie et la météo, sous l'encoche.
     private var idleOpenContent: some View {
         VStack(spacing: 6) {
@@ -168,7 +178,7 @@ struct NotchView: View {
                 VStack(alignment: .trailing, spacing: 10) {
                     BatteryView(battery: battery)
                     if let report = weather.report {
-                        WeatherBadge(report: report)
+                        weatherButton(report)
                     } else {
                         Text("Lance Spotify ou Musique")
                             .font(.system(size: 11))
