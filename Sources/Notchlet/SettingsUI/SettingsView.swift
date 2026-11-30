@@ -168,6 +168,7 @@ private func seconds(_ value: Double) -> String { String(format: "%.1f s", value
 
 private struct GeneralPage: View {
     @AppStorage(SettingsKey.idleActivity) private var idleActivity = IdleActivity.music
+    @AppStorage(SettingsKey.transparentWhenClosed) private var transparentWhenClosed = false
     @AppStorage(SettingsKey.expandOnHover) private var expandOnHover = true
     @AppStorage(SettingsKey.hoverDelay) private var hoverDelay = 0.2
     @AppStorage(SettingsKey.hapticFeedback) private var hapticFeedback = true
@@ -207,7 +208,13 @@ private struct GeneralPage: View {
             SettingsTilePicker(options: IdleActivity.allCases, selection: $idleActivity, label: \.label) { option in
                 Image(systemName: option.symbol).font(.system(size: 18, weight: .semibold))
             }
+            SettingsDivider()
+            SettingsToggleRow(title: "Fond transparent au repos", isOn: $transparentWhenClosed)
         }
+        Text("Sans le curseur dessus, seuls la pochette, l'égaliseur ou le HUD restent visibles autour de l'encoche. Le fond noir revient dès que l'île s'ouvre.")
+            .font(.system(size: 12))
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
 
         SettingsSectionTitle(title: "Comportement")
         SettingsCard {

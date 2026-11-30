@@ -9,6 +9,7 @@ struct NotchView: View {
     let shelf: ShelfManager
     @ObservedObject var calls: CallManager
     @AppStorage(SettingsKey.shelfEnabled) private var shelfEnabled = true
+    @AppStorage(SettingsKey.transparentWhenClosed) private var transparentWhenClosed = false
 
     private let spring = Animation.spring(response: 0.42, dampingFraction: 0.78)
 
@@ -28,11 +29,12 @@ struct NotchView: View {
             }
             .frame(width: size.width, height: size.height, alignment: .top)
             .background {
-                // Fermée, l'île reste noire pour se confondre avec l'encoche.
+                // Fermée, l'île reste noire pour se confondre avec l'encoche, sauf si l'utilisateur
+                // préfère un fond transparent : l'encoche physique reste noire de toute façon.
                 if vm.state == .open {
                     MusicBackground(media: media)
                 } else {
-                    Color.black
+                    transparentWhenClosed ? Color.clear : Color.black
                 }
             }
             .clipShape(shape)

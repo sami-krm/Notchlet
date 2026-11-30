@@ -90,7 +90,7 @@ Ouvre l'app seulement si tu fais confiance à sa source : télécharge-la depuis
 
 Ouvre-les depuis l'icône de la barre des menus, avec **Réglages…**.
 
-- **Général** : lancement à l'ouverture de session (macOS peut demander ton accord dans Réglages Système > Général > Ouverture ; active-le depuis la copie de l'app que tu gardes, de préférence dans Applications), activité au repos, ouverture au survol et son délai, retour haptique, masquage en plein écran (pour les apps qui occupent leur propre espace), choix de l'écran, gestes au trackpad, ajustement de la taille de l'encoche.
+- **Général** : lancement à l'ouverture de session (macOS peut demander ton accord dans Réglages Système > Général > Ouverture ; active-le depuis la copie de l'app que tu gardes, de préférence dans Applications), activité au repos et fond transparent au repos (seuls la pochette, l'égaliseur ou le HUD restent visibles tant que le curseur n'est pas sur l'île), ouverture au survol et son délai, retour haptique, masquage en plein écran (pour les apps qui occupent leur propre espace), choix de l'écran, gestes au trackpad, ajustement de la taille de l'encoche.
 - **Batterie** : alertes de charge et de batterie faible, seuil de 5 à 50 % (20 % par défaut), son, durée d'affichage, masquage du pourcentage.
 - **Appareils** : alerte de connexion Bluetooth et sa durée.
 - **Luminosité** et **Volume** : remplacement du HUD de macOS, durée, style de barre (blanc, couleur d'accent, lumineux), pourcentage, vitesse d'animation, et sortie audio pour le volume.

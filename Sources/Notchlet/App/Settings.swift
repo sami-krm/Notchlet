@@ -13,6 +13,8 @@ enum SettingsKey {
     static let notchWidthOffset = "notchWidthOffset"
     static let notchHeightOffset = "notchHeightOffset"
     static let idleActivity = "idleActivity"
+    /// Fond transparent quand l'île est fermée (sans le curseur dessus).
+    static let transparentWhenClosed = "transparentWhenClosed"
     /// Identifiant de l'écran choisi ; 0 signifie « automatique ».
     static let displayID = "displayID"
     static let hideInFullscreen = "hideInFullscreen"
@@ -82,6 +84,7 @@ enum SettingsKey {
         notchWidthOffset: 0.0,
         notchHeightOffset: 0.0,
         idleActivity: IdleActivity.music.rawValue,
+        transparentWhenClosed: false,
         displayID: 0,
         hideInFullscreen: true,
         musicColorStyle: MusicColorStyle.artwork.rawValue,
