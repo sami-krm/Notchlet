@@ -64,7 +64,9 @@ struct HUDActivity: Activity {
         let shownLevel = isMuted ? 0 : level
         return AnyView(
             HStack(spacing: 6) {
-                Image(systemName: symbol)
+                // Comme sur iPhone, les ondes du haut-parleur s'allument selon le volume.
+                Image(systemName: symbol, variableValue: kind == .volume && symbol != "speaker.slash.fill"
+                      ? Double(shownLevel) : nil)
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(width: 26, alignment: .leading)
@@ -99,8 +101,7 @@ struct HUDActivity: Activity {
         switch kind {
         case .volume:
             if isMuted || level == 0 { return "speaker.slash.fill" }
-            if level < 1 / 3 { return "speaker.wave.1.fill" }
-            return level < 2 / 3 ? "speaker.wave.2.fill" : "speaker.wave.3.fill"
+            return "speaker.wave.3.fill"
         case .brightness:
             return level < 0.5 ? "sun.min.fill" : "sun.max.fill"
         }

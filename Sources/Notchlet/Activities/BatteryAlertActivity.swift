@@ -21,20 +21,17 @@ struct BatteryAlertActivity: Activity {
     var closedView: AnyView {
         switch alert {
         case .charging(let level):
-            return content(symbol: "battery.100.bolt", color: .green, level: level)
+            return content(isCharging: true, color: BatteryIcon.green, level: level)
         case .low(let level):
-            return content(symbol: "battery.25", color: .red, level: level)
+            return content(isCharging: false, color: BatteryIcon.red, level: level)
         }
     }
 
-    private func content(symbol: String, color: Color, level: Int) -> AnyView {
+    private func content(isCharging: Bool, color: Color, level: Int) -> AnyView {
         AnyView(
             HStack {
-                Image(systemName: symbol)
-                    .font(.system(size: 15))
-                    // Ce symbole a ses propres couleurs : on impose une teinte unique.
-                    .symbolRenderingMode(.monochrome)
-                    .foregroundStyle(color)
+                // Le pourcentage s'affiche à droite, en couleur : la batterie reste sans chiffre.
+                BatteryIcon(level: level, isCharging: isCharging, showsPercentage: false, height: 13)
                 Spacer()
                 if showsPercentage {
                     Text("\(level)%")

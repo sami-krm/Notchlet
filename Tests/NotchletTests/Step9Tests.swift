@@ -56,6 +56,6 @@ final class Step9Tests: XCTestCase {
     func testUnknownFocusSymbolFallsBack() {
         let unknown = FocusMode(identifier: "a", name: "A", symbol: "symbole.inexistant")
         XCTAssertEqual(FocusActivity(mode: unknown).symbol, "moon.fill")
-        XCTAssertEqual(FocusActivity(mode: nil).symbol, "moon")
+        XCTAssertEqual(FocusActivity(mode: nil).symbol, "moon.fill")
     }
 }

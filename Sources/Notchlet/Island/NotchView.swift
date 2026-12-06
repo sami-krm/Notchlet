@@ -253,31 +253,65 @@ struct BatteryView: View {
 
     var body: some View {
         if let level = battery.level {
-            HStack(spacing: 5) {
-                if !hidesPercentage {
-                    Text("\(level)%")
-                        .font(.system(size: 12, weight: .medium))
+            BatteryIcon(level: level, isCharging: battery.isCharging, showsPercentage: !hidesPercentage, height: 15)
+        }
+    }
+}
+
+/// Batterie dessinée comme dans la barre d'état d'iOS 26 : un bloc arrondi qui se remplit, le
+/// pourcentage au centre et une petite borne à droite. Verte en charge, rouge sous 20 %.
+struct BatteryIcon: View {
+    let level: Int
+    var isCharging = false
+    var showsPercentage = true
+    var height: CGFloat = 13
+
+    static let green = Color(red: 0.20, green: 0.84, blue: 0.40)
+    static let red = Color(red: 1.0, green: 0.27, blue: 0.23)
+
+    private var fraction: CGFloat { CGFloat(min(max(level, 0), 100)) / 100 }
+
+    private var fill: Color {
+        if isCharging { return Self.green }
+        return level <= 20 ? Self.red : .white
+    }
+
+    var body: some View {
+        let width = height * 2.05
+        let shape = RoundedRectangle(cornerRadius: height * 0.34, style: .continuous)
+        HStack(spacing: height * 0.1) {
+            ZStack(alignment: .leading) {
+                shape.fill(Color.white.opacity(0.32))
+                Rectangle().fill(fill).frame(width: width * fraction)
+                if showsPercentage {
+                    // Le chiffre est foncé sur la partie remplie et blanc sur le reste, comme sur iPhone.
+                    ZStack {
+                        label.foregroundStyle(.white)
+                        label.foregroundStyle(Color.black.opacity(0.82))
+                            .mask(alignment: .leading) { Rectangle().frame(width: width * fraction) }
+                    }
+                    .frame(width: width, height: height)
                 }
-                Image(systemName: symbol(for: level))
-                    .font(.system(size: 14))
-                    .foregroundStyle(color(for: level))
+            }
+            .frame(width: width, height: height)
+            .clipShape(shape)
+            RoundedRectangle(cornerRadius: height * 0.1, style: .continuous)
+                .fill(Color.white.opacity(0.32))
+                .frame(width: height * 0.13, height: height * 0.36)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(isCharging ? "Batterie \(level) %, en charge" : "Batterie \(level) %")
+    }
+
+    private var label: some View {
+        HStack(spacing: height * 0.06) {
+            Text("\(level)")
+            if isCharging {
+                Image(systemName: "bolt.fill").font(.system(size: height * 0.56, weight: .bold))
             }
         }
-    }
-
-    private func symbol(for level: Int) -> String {
-        if battery.isCharging { return "battery.100.bolt" }
-        switch level {
-        case ..<13: return "battery.0"
-        case ..<38: return "battery.25"
-        case ..<63: return "battery.50"
-        case ..<88: return "battery.75"
-        default: return "battery.100"
-        }
-    }
-
-    private func color(for level: Int) -> Color {
-        if battery.isCharging { return .green }
-        return level <= 20 ? .red : .white
+        .font(.system(size: height * 0.74, weight: .bold, design: .rounded))
+        .monospacedDigit()
+        .fixedSize()
     }
 }

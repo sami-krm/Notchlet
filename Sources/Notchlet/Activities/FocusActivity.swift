@@ -10,7 +10,7 @@ struct FocusActivity: Activity {
 
     /// Le symbole vient d'un fichier système : on se rabat sur la lune s'il est inconnu.
     var symbol: String {
-        guard let mode else { return "moon" }
+        guard let mode else { return "moon.fill" }
         return NSImage(systemSymbolName: mode.symbol, accessibilityDescription: nil) == nil ? "moon.fill" : mode.symbol
     }
 

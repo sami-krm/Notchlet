@@ -43,8 +43,8 @@ final class HUDTests: XCTestCase {
     func testSymbolFollowsLevel() {
         XCTAssertEqual(HUDActivity(kind: .volume, level: 0).symbol, "speaker.slash.fill")
         XCTAssertEqual(HUDActivity(kind: .volume, level: 0.8, isMuted: true).symbol, "speaker.slash.fill")
-        XCTAssertEqual(HUDActivity(kind: .volume, level: 0.2).symbol, "speaker.wave.1.fill")
-        XCTAssertEqual(HUDActivity(kind: .volume, level: 0.5).symbol, "speaker.wave.2.fill")
+        // Une seule icône : ses ondes s'allument selon le niveau (valeur variable du symbole).
+        XCTAssertEqual(HUDActivity(kind: .volume, level: 0.2).symbol, "speaker.wave.3.fill")
         XCTAssertEqual(HUDActivity(kind: .volume, level: 0.9).symbol, "speaker.wave.3.fill")
         XCTAssertEqual(HUDActivity(kind: .brightness, level: 0.9).symbol, "sun.max.fill")
     }
