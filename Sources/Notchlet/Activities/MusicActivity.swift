@@ -49,25 +49,75 @@ struct MusicBars: View {
     }
 }
 
-/// Petites barres animées façon égaliseur.
+/// Petites barres animées façon égaliseur. Le mouvement est confié à Core Animation : c'est
+/// macOS qui anime les barres, Notchlet ne redessine rien pendant la musique.
 struct EqualizerBars: View {
     var isPlaying: Bool
     var color: Color
+    /// Les tests dessinent l'île avec `ImageRenderer`, qui ne sait pas dessiner une vue AppKit.
+    static var drawsStatic = false
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 0.12, paused: !isPlaying)) { context in
-            let t = context.date.timeIntervalSinceReferenceDate
+        if isPlaying && !Self.drawsStatic {
+            AnimatedBars(color: NSColor(color)).frame(width: 18, height: 16)
+        } else {
             HStack(spacing: 2) {
                 ForEach(0..<4, id: \.self) { i in
-                    Capsule()
-                        .fill(color)
-                        .frame(width: 3,
-                               height: isPlaying ? CGFloat(4 + 10 * abs(sin(t * 6 + Double(i) * 1.3))) : 3)
+                    Capsule().fill(color).frame(width: 3, height: isPlaying ? CGFloat([6, 12, 9, 14][i]) : 3)
                 }
             }
             .frame(height: 16)
-            .animation(.easeInOut(duration: 0.12), value: t)
         }
+    }
+}
+
+/// `NSViewRepresentable` place une vue AppKit dans SwiftUI, ici pour accéder à ses calques.
+private struct AnimatedBars: NSViewRepresentable {
+    let color: NSColor
+
+    func makeNSView(context: Context) -> BarsView { BarsView() }
+
+    func updateNSView(_ view: BarsView, context: Context) {
+        // Sans transaction, Core Animation ajouterait un fondu à chaque changement de couleur.
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        view.bars.forEach { $0.backgroundColor = color.cgColor }
+        CATransaction.commit()
+    }
+
+    final class BarsView: NSView {
+        let bars = (0..<4).map { _ in CALayer() }
+
+        override init(frame: NSRect) {
+            super.init(frame: frame)
+            wantsLayer = true
+            for (index, bar) in bars.enumerated() {
+                bar.cornerRadius = 1.5
+                bar.bounds = CGRect(x: 0, y: 0, width: 3, height: 4)
+                bar.position = CGPoint(x: 1.5 + CGFloat(index) * 5, y: 8)
+                let bounce = CABasicAnimation(keyPath: "bounds.size.height")
+                bounce.fromValue = 5
+                bounce.toValue = 13
+                // Des durées un peu différentes : les barres ne retombent jamais toutes ensemble.
+                bounce.duration = [0.65, 0.8, 0.7, 0.9][index]
+                bounce.autoreverses = true
+                bounce.repeatCount = .infinity
+                bounce.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+                // Chaque barre part à un autre moment du mouvement.
+                bounce.timeOffset = Double(index) * 0.5
+                // 30 images par seconde : assez pour un mouvement lent et fluide.
+                bounce.preferredFrameRateRange = CAFrameRateRange(minimum: 15, maximum: 30, preferred: 30)
+                // Sinon l'animation disparaît quand la fenêtre est masquée, et ne revient pas.
+                bounce.isRemovedOnCompletion = false
+                bar.add(bounce, forKey: "bounce")
+                layer?.addSublayer(bar)
+            }
+        }
+
+        required init?(coder: NSCoder) { fatalError("init(coder:) non utilisé") }
+
+        /// Les clics traversent les barres, comme avec les formes SwiftUI d'avant.
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
     }
 }
 

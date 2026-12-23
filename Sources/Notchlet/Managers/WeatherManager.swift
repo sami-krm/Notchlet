@@ -145,6 +145,7 @@ final class WeatherManager: NSObject, ObservableObject, CLLocationManagerDelegat
         }
         // Le temps change lentement : une lecture par demi-heure suffit.
         let timer = Timer(timeInterval: 1800, target: self, selector: #selector(update), userInfo: nil, repeats: true)
+        timer.tolerance = 180
         RunLoop.main.add(timer, forMode: .common)
         self.timer = timer
         update()

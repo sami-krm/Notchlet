@@ -38,6 +38,7 @@ final class FocusManager: NSObject, ObservableObject {
             // macOS ne signale pas ce changement publiquement : une lecture toutes les 5 secondes
             // d'un petit fichier reste négligeable.
             let timer = Timer(timeInterval: 5, target: self, selector: #selector(read), userInfo: nil, repeats: true)
+            timer.tolerance = 1.5
             RunLoop.main.add(timer, forMode: .common)
             self.timer = timer
             read()

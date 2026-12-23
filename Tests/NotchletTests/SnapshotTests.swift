@@ -18,6 +18,7 @@ final class SnapshotTests: XCTestCase {
 
     override func setUp() async throws {
         AudioOutputSymbol.forced = "speaker.wave.2.fill"
+        EqualizerBars.drawsStatic = true
         // L'app de test partage les réglages de Notchlet sur ce Mac : on repart des valeurs
         // par défaut pour dessiner la même île partout, puis on remet celles de l'utilisateur.
         let defaults = UserDefaults.standard
@@ -29,6 +30,7 @@ final class SnapshotTests: XCTestCase {
 
     override func tearDown() async throws {
         AudioOutputSymbol.forced = nil
+        EqualizerBars.drawsStatic = false
         let defaults = UserDefaults.standard
         for key in Self.keys {
             defaults.set(savedSettings[key], forKey: key)

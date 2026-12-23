@@ -20,6 +20,23 @@ enum IncomingCallDetector {
     }
 }
 
+/// Décide quand lire les bannières : parcourir les fenêtres du Centre de notifications coûte
+/// cher, on ne le fait chaque seconde que juste après l'apparition d'une fenêtre, ou pendant
+/// un appel entrant. Sinon toutes les 3 secondes, au cas où macOS n'aurait pas prévenu.
+struct BannerReadPacer {
+    private var eagerUntil = Date.distantPast
+    private var lastRead = Date.distantPast
+
+    mutating func windowAppeared(now: Date) { eagerUntil = now + 5 }
+
+    mutating func isDue(now: Date, isRinging: Bool) -> Bool {
+        // Un peu moins de 3 s : le minuteur qui appelle ceci n'est pas exact.
+        guard isRinging || now < eagerUntil || now.timeIntervalSince(lastRead) >= 2.5 else { return false }
+        lastRead = now
+        return true
+    }
+}
+
 /// Lit les bannières de notification à l'écran.
 ///
 /// NON DOCUMENTÉ : s'appuie sur la structure d'accessibilité du Centre de notifications, qui peut
@@ -29,6 +46,39 @@ enum IncomingCallDetector {
 final class IncomingCallReader {
     private var acceptButton: AXUIElement?
     private var declineButton: AXUIElement?
+    private var pacer = BannerReadPacer()
+    private var observer: AXObserver?
+    private var observedPID: pid_t?
+
+    func isDue(now: Date, isRinging: Bool) -> Bool { pacer.isDue(now: now, isRinging: isRinging) }
+
+    /// Demande à macOS de prévenir quand le Centre de notifications ouvre une fenêtre
+    /// (`AXObserver`, permission Accessibilité). À refaire s'il a redémarré : son numéro change.
+    private func observe(_ pid: pid_t, _ app: AXUIElement) {
+        guard pid != observedPID else { return }
+        if let observer {
+            CFRunLoopRemoveSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(observer), .commonModes)
+        }
+        observer = nil
+        observedPID = nil
+        var created: AXObserver?
+        let callback: AXObserverCallback = { _, _, _, context in
+            guard let context else { return }
+            // La source est ajoutée à la boucle du thread principal : on y est déjà.
+            MainActor.assumeIsolated {
+                Unmanaged<IncomingCallReader>.fromOpaque(context).takeUnretainedValue()
+                    .pacer.windowAppeared(now: Date())
+            }
+        }
+        // Le lecteur vit aussi longtemps que l'app : le pointeur reste valable.
+        guard AXObserverCreate(pid, callback, &created) == .success, let created,
+              AXObserverAddNotification(created, app, kAXWindowCreatedNotification as CFString,
+                                        Unmanaged.passUnretained(self).toOpaque()) == .success
+        else { return }
+        CFRunLoopAddSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(created), .commonModes)
+        observer = created
+        observedPID = pid
+    }
 
     func read() -> IncomingCall? {
         acceptButton = nil
@@ -38,6 +88,7 @@ final class IncomingCallReader {
         else { return nil }
 
         let app = AXUIElementCreateApplication(process.processIdentifier)
+        observe(process.processIdentifier, app)
         for window in Self.children(of: app, attribute: kAXWindowsAttribute) {
             var texts: [String] = []
             var buttons: [(title: String, element: AXUIElement)] = []

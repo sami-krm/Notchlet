@@ -83,6 +83,7 @@ final class HUDManager: NSObject, ObservableObject {
         if enabled, permissionTimer == nil {
             let timer = Timer(timeInterval: 2, target: self, selector: #selector(applySettings),
                               userInfo: nil, repeats: true)
+            timer.tolerance = 0.6
             RunLoop.main.add(timer, forMode: .common)
             permissionTimer = timer
         } else if !enabled {

@@ -52,6 +52,7 @@ final class CameraManager: NSObject {
             // macOS ne prévient pas quand une caméra s'allume : un relevé toutes les 2 secondes
             // suffit, et ne coûte presque rien.
             let timer = Timer(timeInterval: 2, target: self, selector: #selector(read), userInfo: nil, repeats: true)
+            timer.tolerance = 0.6
             RunLoop.main.add(timer, forMode: .common)
             self.timer = timer
             read()

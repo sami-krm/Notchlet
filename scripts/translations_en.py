@@ -65,6 +65,7 @@ APP = {
     "Jour précédent": "Previous day",
     "Jour suivant": "Next day",
     "Revenir à aujourd'hui": "Back to today",
+    "Aujourd'hui": "Today",
     "+%lld dans Calendrier": "+%lld in Calendar",
     "Afficher le minuteur": "Show the timer",
     "Afficher le pourcentage": "Show the percentage",

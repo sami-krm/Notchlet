@@ -95,6 +95,8 @@ final class CallManager: NSObject, ObservableObject {
         guard enabled != (timer != nil) else { return }
         if enabled {
             let timer = Timer(timeInterval: 1, target: self, selector: #selector(poll), userInfo: nil, repeats: true)
+            // Marge laissée à macOS pour grouper ce réveil avec d'autres.
+            timer.tolerance = 0.3
             RunLoop.main.add(timer, forMode: .common)
             self.timer = timer
         } else {
@@ -116,7 +118,9 @@ final class CallManager: NSObject, ObservableObject {
             callStart = nil
         }
 
-        let call = defaults.bool(forKey: SettingsKey.incomingCallsEnabled) && AXIsProcessTrusted() ? reader.read() : nil
+        let canRead = defaults.bool(forKey: SettingsKey.incomingCallsEnabled) && AXIsProcessTrusted()
+        if canRead && !reader.isDue(now: Date(), isRinging: incoming != nil) { return }
+        let call = canRead ? reader.read() : nil
         if call != incoming {
             let isNew = incoming == nil && call != nil
             incoming = call

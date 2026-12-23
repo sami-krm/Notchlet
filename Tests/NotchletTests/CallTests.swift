@@ -33,6 +33,18 @@ final class CallTests: XCTestCase {
         XCTAssertNil(IncomingCallDetector.detect(texts: [], buttons: []))
     }
 
+    func testBannersAreReadOftenOnlyWhenNeeded() {
+        var pacer = BannerReadPacer()
+        XCTAssertTrue(pacer.isDue(now: start, isRinging: false))
+        XCTAssertFalse(pacer.isDue(now: start + 1, isRinging: false))
+        XCTAssertTrue(pacer.isDue(now: start + 1, isRinging: true), "un appel qui sonne est suivi chaque seconde")
+        XCTAssertTrue(pacer.isDue(now: start + 4, isRinging: false), "vérification de secours")
+        pacer.windowAppeared(now: start + 4)
+        XCTAssertTrue(pacer.isDue(now: start + 5, isRinging: false), "une fenêtre vient d'apparaître")
+        XCTAssertTrue(pacer.isDue(now: start + 10, isRinging: false))
+        XCTAssertFalse(pacer.isDue(now: start + 11, isRinging: false), "retour au rythme lent")
+    }
+
     func testCallBannerWithoutTextStillShows() {
         XCTAssertEqual(IncomingCallDetector.detect(texts: [], buttons: ["Accepter", "Refuser"])?.caller, "Appel entrant")
     }

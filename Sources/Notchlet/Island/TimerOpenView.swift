@@ -190,7 +190,7 @@ private struct MinuteRuler: View {
         let isSelected = minute == selection
         return VStack(spacing: 3) {
             // Les nombres débordent du trait sans élargir la règle.
-            Text(minute % 5 == 0 ? "\(minute)" : " ")
+            Text(verbatim: minute % 5 == 0 ? "\(minute)" : " ")
                 .font(.system(size: 13, weight: .semibold))
                 .monospacedDigit()
                 .fixedSize()
