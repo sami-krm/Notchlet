@@ -105,8 +105,8 @@ private struct AnimatedBars: NSViewRepresentable {
                 bounce.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
                 // Chaque barre part à un autre moment du mouvement.
                 bounce.timeOffset = Double(index) * 0.5
-                // 30 images par seconde : assez pour un mouvement lent et fluide.
-                bounce.preferredFrameRateRange = CAFrameRateRange(minimum: 15, maximum: 30, preferred: 30)
+                // 20 images par seconde : assez pour un mouvement lent, et moins de travail pour macOS.
+                bounce.preferredFrameRateRange = CAFrameRateRange(minimum: 10, maximum: 20, preferred: 20)
                 // Sinon l'animation disparaît quand la fenêtre est masquée, et ne revient pas.
                 bounce.isRemovedOnCompletion = false
                 bar.add(bounce, forKey: "bounce")
