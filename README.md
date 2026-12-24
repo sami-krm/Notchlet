@@ -16,11 +16,6 @@
 https://github.com/user-attachments/assets/4b3c75d7-f25e-4816-894e-b2f3bc1ea04e
 
 <p align="center">
-  <a href="docs/presentation.mp4"><img src="docs/presentation-apercu.jpg" alt="Vidéo de présentation de Notchlet (22 secondes) : clique pour la lire" width="270"></a><br>
-  <sub>▶ Vidéo de présentation (22 s)</sub>
-</p>
-
-<p align="center">
   <img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-000000?logo=apple&logoColor=white">
   <img alt="Swift" src="https://img.shields.io/badge/Swift-5-F05138?logo=swift&logoColor=white">
   <img alt="SwiftUI" src="https://img.shields.io/badge/SwiftUI-AppKit-0D96F6?logo=swift&logoColor=white">
