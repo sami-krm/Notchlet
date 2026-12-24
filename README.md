@@ -13,10 +13,7 @@
   <img src="docs/apercu.png" alt="Captures de Notchlet dans l'encoche : lecteur de musique, calendrier avec sélecteur de jour, étagère de fichiers, minuteur, presse-papiers et écran de repos" width="100%">
 </p>
 
-<p align="center">
-  <a href="docs/presentation-motion.mp4"><img src="docs/presentation-motion-apercu.jpg" alt="Vidéo de présentation de Notchlet en motion design (43 secondes) : clique pour la lire" width="640"></a><br>
-  <sub>▶ Notchlet en motion design (43 s, avec le son)</sub>
-</p>
+https://github.com/user-attachments/assets/4b3c75d7-f25e-4816-894e-b2f3bc1ea04e
 
 <p align="center">
   <a href="docs/presentation.mp4"><img src="docs/presentation-apercu.jpg" alt="Vidéo de présentation de Notchlet (22 secondes) : clique pour la lire" width="270"></a><br>
