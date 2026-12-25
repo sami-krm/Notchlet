@@ -13,7 +13,7 @@
   <img src="docs/apercu.png" alt="Captures de Notchlet dans l'encoche : lecteur de musique, calendrier avec sélecteur de jour, étagère de fichiers, minuteur, presse-papiers et écran de repos" width="100%">
 </p>
 
-https://github.com/user-attachments/assets/0fdcb238-4af8-473b-bdf6-3df055a1d226
+https://github.com/user-attachments/assets/a7a13c55-962b-49e4-967d-2bdfd3af1662
 
 <p align="center">
   <img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-000000?logo=apple&logoColor=white">
